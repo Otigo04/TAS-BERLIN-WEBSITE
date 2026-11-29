@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -16,9 +17,9 @@ const DISPLAY = { left: 31.5, top: 34.8, width: 9.2, height: 9.4 };
 const ORIGIN = { x: DISPLAY.left + DISPLAY.width / 2, y: DISPLAY.top + DISPLAY.height / 2 };
 
 const callouts = [
-  { k: "01", title: "Live-Watt-Anzeige", body: "Das Display im Stecker zeigt in Echtzeit, wie viel Leistung gerade fließt." },
-  { k: "02", title: "240 W · USB PD 3.1", body: "Genug Leistung für Laptop, Tablet und Smartphone. E-Marker-Chip inklusive." },
-  { k: "03", title: "100 % Kupfer", body: "Reiner Kupferkern im dichten Nylon-Geflecht. 480 Mbps Datenübertragung." },
+  { label: "Anzeige", value: "Live, in Watt", note: "Das Display im Stecker zeigt die Leistung, die gerade tatsächlich fließt." },
+  { label: "Leistung", value: "240 W, USB PD 3.1", note: "E-Marker-Chip im Stecker. Genug für Notebooks mit bis zu 240-W-Netzteil." },
+  { label: "Leiter", value: "Kupfer, Nylongeflecht", note: "Reiner Kupferkern, 480 Mbps Daten, 200 cm lang." },
 ];
 
 export default function HeroShowcase() {
@@ -51,7 +52,7 @@ export default function HeroShowcase() {
             return;
           }
 
-          gsap.set(q("[data-product]"), { xPercent: desktop ? 22 : 8, yPercent: desktop ? 0 : 22, rotation: -7, scale: desktop ? 1 : 0.85 });
+          gsap.set(q("[data-product]"), { xPercent: desktop ? 30 : 8, yPercent: desktop ? 0 : 22, rotation: -7, scale: desktop ? 1 : 0.85 });
           gsap.set(q("[data-callout]"), { opacity: 0, y: 30 });
           gsap.set(q("[data-callbg]"), { opacity: 0 });
           gsap.set(q("[data-final]"), { opacity: 0, y: 40 });
@@ -91,7 +92,6 @@ export default function HeroShowcase() {
               0.1,
             )
             .to(q("[data-readout]"), { opacity: 1, duration: 0.25, ease: "none" }, 0.9)
-            .to(q("[data-glow]"), { opacity: 1, scale: 1, duration: 0.6 }, 0.9)
             .to(q("[data-callbg]"), { opacity: 1, duration: 0.3 }, 1.2)
             .to(meter, { w: 240, duration: 1.4, ease: "power1.in", onUpdate: render }, 1.0);
 
@@ -99,13 +99,12 @@ export default function HeroShowcase() {
           q("[data-callout]").forEach((el, i) => {
             const at = 1.3 + i * 0.55;
             tl.to(el, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, at);
-            if (i < 2) tl.to(el, { opacity: 0.25, duration: 0.3 }, at + 0.55);
+            if (i < 2) tl.to(el, { opacity: 0.35, duration: 0.3 }, at + 0.55);
           });
 
           // 3) Rausfahren, Produkt links, Abschluss-Text rechts
           tl.to(q("[data-callout]"), { opacity: 0, y: -20, duration: 0.4, stagger: 0.05 }, 3.3)
             .to(q("[data-callbg]"), { opacity: 0, duration: 0.4 }, 3.4)
-            .to(q("[data-glow]"), { opacity: 0.35, duration: 0.6 }, 3.4)
             .to(
               q("[data-product]"),
               { x: 0, y: 0, xPercent: desktop ? -42 : 0, yPercent: desktop ? 0 : -16, scale: desktop ? 1.02 : 0.72, rotation: 4, duration: 1.4 },
@@ -125,27 +124,17 @@ export default function HeroShowcase() {
   return (
     <section ref={root} aria-label="TAS Display Cable 240 W" className="relative">
       <div data-stage className="relative h-svh w-full overflow-hidden bg-paper">
-        {/* Hintergrund: feines Raster + Markenfarbe als leiser Verlauf */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{
-            backgroundImage:
-              "radial-gradient(ellipse 60% 50% at 70% 45%, rgba(138,28,44,0.07), transparent 70%), linear-gradient(to right, rgba(19,19,19,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(19,19,19,0.045) 1px, transparent 1px)",
-            backgroundSize: "100% 100%, 96px 96px, 96px 96px",
-          }}
-        />
 
         {/* Headline */}
-        <div data-headline className="absolute inset-x-0 top-0 z-10 mx-auto max-w-[1400px] px-5 pt-28 md:px-10 md:pt-40">
-          <p data-intro className="eyebrow text-brand">
-            Display Cable · TAS-C08
+        <div data-headline className="absolute inset-x-0 top-0 z-10 mx-auto max-w-[1400px] px-5 pt-24 md:px-10 md:pt-36">
+          <p data-intro className="text-sm text-muted">
+            TAS-C08 &nbsp;/&nbsp; USB-C Display Cable
           </p>
-          <h1 data-intro className="mt-5 max-w-[11ch] text-[clamp(3rem,9vw,8.5rem)] font-semibold leading-[0.9] tracking-[-0.045em]">
-            Strom, sichtbar gemacht.
+          <h1 data-intro className="mt-4 max-w-[9ch] text-[clamp(3rem,8.4vw,8rem)] font-medium leading-[0.92] tracking-[-0.05em]">
+            Du siehst, was fließt.
           </h1>
-          <p data-intro className="mt-6 max-w-sm text-base text-muted md:text-lg">
-            Ladekabel aus Berlin. Mit Live-Watt-Anzeige, bis zu 240 W und reinem Kupferkern.
+          <p data-intro className="mt-6 max-w-[30ch] text-[15px] leading-snug text-ink/70 md:text-base">
+            Ein Ladekabel mit Anzeige im Stecker. Bis 240&nbsp;W. Von TAS aus Berlin.
           </p>
         </div>
 
@@ -161,20 +150,6 @@ export default function HeroShowcase() {
                 maskImage: "linear-gradient(to bottom, black 82%, transparent 99%)",
               }}
             >
-              <div
-                data-glow
-                aria-hidden
-                className="absolute rounded-full opacity-0"
-                style={{
-                  left: `${ORIGIN.x - 9}%`,
-                  top: `${ORIGIN.y - 7}%`,
-                  width: "18%",
-                  height: "14%",
-                  transform: "scale(0.6)",
-                  background: "radial-gradient(closest-side, rgba(255,90,54,0.35), transparent)",
-                  filter: "blur(6px)",
-                }}
-              />
               <Image
                 src="/products/tas-c08-hero.webp"
                 alt="TAS Display Cable 240 W mit transparentem Stecker und Live-Watt-Anzeige"
@@ -188,7 +163,7 @@ export default function HeroShowcase() {
               <div
                 data-readout
                 aria-hidden
-                className="absolute flex flex-col items-center justify-center rounded-[0.6cqw] bg-[#17110f]/90"
+                className="absolute flex flex-col items-center justify-center rounded-[0.3cqw] bg-[#17110f]/90"
                 style={{
                   left: `${DISPLAY.left}%`,
                   top: `${DISPLAY.top}%`,
@@ -205,45 +180,47 @@ export default function HeroShowcase() {
           </div>
         </div>
 
-        {/* Funktions-Callouts */}
-        <div data-callbg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[46svh] bg-gradient-to-t from-paper via-paper/95 to-transparent md:hidden" />
+        {/* Datenblatt-Zeilen */}
+        <div data-callbg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[42svh] bg-paper md:hidden" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto max-w-[1400px] px-5 pb-8 md:inset-y-0 md:flex md:items-center md:px-10 md:py-0">
-          <ol className="grid gap-4 md:max-w-sm md:gap-10">
+          <dl className="w-full md:max-w-[22rem]">
             {callouts.map((c) => (
-              <li key={c.k} data-callout className="border-t border-ink/15 pt-3 md:pt-4">
-                <span className="eyebrow text-brand">{c.k}</span>
-                <h2 className="mt-1 text-lg font-semibold tracking-tight md:mt-2 md:text-2xl">{c.title}</h2>
-                <p className="mt-2 hidden text-sm leading-relaxed text-muted md:block">{c.body}</p>
-              </li>
+              <div key={c.label} data-callout className="grid grid-cols-[6.5rem_1fr] gap-x-4 border-t border-ink py-3 md:py-5">
+                <dt className="text-sm text-muted">{c.label}</dt>
+                <dd>
+                  <span className="block text-lg font-medium leading-tight md:text-[1.375rem]">{c.value}</span>
+                  <span className="mt-1.5 hidden text-sm leading-snug text-muted md:block">{c.note}</span>
+                </dd>
+              </div>
             ))}
-          </ol>
+          </dl>
         </div>
 
         {/* Abschluss */}
         <div className="absolute inset-0 z-10 mx-auto flex max-w-[1400px] items-end px-5 pb-12 md:items-center md:justify-end md:px-10 md:pb-0">
-          <div className="max-w-md">
-            <p data-final className="eyebrow text-brand">
-              TAS-C08 · 200 cm
+          <div className="max-w-[26rem]">
+            <p data-final className="text-sm text-muted">
+              TAS-C08 &nbsp;/&nbsp; 200 cm &nbsp;/&nbsp; schwarz
             </p>
-            <h2 data-final className="mt-4 text-4xl font-semibold leading-[0.95] tracking-[-0.035em] md:text-6xl">
-              USB-C Display Cable 240 W
+            <h2 data-final className="mt-3 text-4xl font-medium leading-[0.95] tracking-[-0.04em] md:text-[3.6rem]">
+              USB-C Display Cable, 240&nbsp;W
             </h2>
-            <p data-final className="mt-4 text-muted md:text-lg">
-              Volle Leistung für alles, was du besitzt. Und du siehst jedes einzelne Watt.
+            <p data-final className="mt-5 text-ink/70">
+              Ladegerät, Kabel oder Gerät drosselt? Am Stecker liest du es sofort ab.
             </p>
-            <div data-final className="pointer-events-auto mt-8 flex flex-wrap gap-3">
-              <a href="#kollektion" className="rounded-full bg-ink px-6 py-3 text-sm text-paper transition hover:bg-brand">
-                Kollektion ansehen
-              </a>
-              <a href="#technik" className="rounded-full border border-ink/20 px-6 py-3 text-sm transition hover:border-ink">
-                Technik
+            <div data-final className="pointer-events-auto mt-8 flex items-center gap-8">
+              <Link href="/produkte/usb-c-display-kabel-240w-200cm" className="bg-ink px-6 py-3.5 text-sm text-paper transition-colors hover:bg-brand">
+                Zum Produkt
+              </Link>
+              <a href="#kollektion" className="text-sm underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink">
+                Alle zehn Kabel
               </a>
             </div>
           </div>
         </div>
 
-        <div data-scroll-hint className="eyebrow absolute bottom-6 left-1/2 z-10 -translate-x-1/2 text-muted">
-          Scrollen
+        <div data-scroll-hint aria-hidden className="absolute bottom-6 left-5 z-10 text-sm text-muted md:left-10">
+          ↓
         </div>
       </div>
     </section>

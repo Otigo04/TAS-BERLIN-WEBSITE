@@ -10,7 +10,10 @@ import { formatPrice, products } from "@/lib/products";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-/** Horizontal scrollende Produktreihe (Desktop), auf Mobile ein normales Raster. */
+const extra = (f: string[]) =>
+  f.includes("live-watt-display") ? "mit Anzeige" : f.includes("magnetic") ? "magnetisch" : "";
+
+/** Horizontal scrollende Produktreihe (Desktop), auf Mobile eine Liste. */
 export default function Kollektion() {
   const root = useRef<HTMLElement>(null);
 
@@ -38,54 +41,48 @@ export default function Kollektion() {
   );
 
   return (
-    <section id="kollektion" ref={root} className="relative overflow-hidden bg-ink text-paper md:h-svh">
-      <div data-track className="flex h-full flex-col gap-6 px-5 py-24 md:w-max md:flex-row md:items-center md:gap-8 md:px-10 md:py-0">
-        <div className="shrink-0 md:w-[34vw] md:pr-10">
-          <p className="eyebrow text-[#ff8a73]">Kollektion · {products.length} Kabel</p>
-          <h2 className="mt-5 text-5xl font-semibold leading-[0.92] tracking-[-0.04em] md:text-7xl">
-            Ein Kabel für jede Aufgabe.
+    <section id="kollektion" ref={root} className="relative overflow-hidden border-t border-ink bg-paper-2 md:h-svh">
+      <div data-track className="flex h-full flex-col px-5 py-20 md:w-max md:flex-row md:items-stretch md:px-0 md:pt-16 md:pb-0">
+        <div className="flex shrink-0 flex-col justify-between md:w-[30vw] md:px-10 md:pt-10 md:pb-12">
+          <h2 className="text-[clamp(2.4rem,4.4vw,4rem)] font-medium leading-[0.95] tracking-[-0.045em]">
+            Zehn Kabel.
+            <br />
+            <span className="text-ink/45">Mehr nicht.</span>
           </h2>
-          <p className="mt-6 max-w-sm text-paper/60">
-            Von 27 W für das iPhone bis 240 W für den Laptop. Mit oder ohne Display, magnetisch oder klassisch.
+          <p className="mt-6 max-w-[32ch] text-ink/70 md:mt-0">
+            Von 27&nbsp;W für das iPhone bis 240&nbsp;W fürs Notebook. Jedes mit eigener Seite und vollständigen Daten.
           </p>
         </div>
 
-        {products.map((p) => (
-          <Link
-            key={p.sku}
-            href={`/produkte/${p.slug}`}
-            className="group relative flex shrink-0 flex-col overflow-hidden rounded-3xl bg-paper text-ink md:h-[74svh] md:w-[min(26vw,400px)]"
-          >
-            <div className="flex items-center justify-between p-5">
-              <span className="eyebrow text-muted">{p.sku}</span>
-              {p.features.includes("live-watt-display") && (
-                <span className="eyebrow rounded-full bg-brand px-2.5 py-1 text-[0.62rem] text-paper">Display</span>
-              )}
-              {p.features.includes("magnetic") && (
-                <span className="eyebrow rounded-full bg-ink px-2.5 py-1 text-[0.62rem] text-paper">Magnetic</span>
-              )}
-            </div>
-            <div className="relative aspect-[4/5] w-full md:aspect-auto md:flex-1">
-              <Image
-                src={p.image}
-                alt={`${p.name} ${p.watts} W, ${p.lengthCm} cm`}
-                fill
-                sizes="(min-width: 768px) 26vw, 90vw"
-                className="product-render object-contain transition duration-700 ease-out group-hover:scale-105"
-              />
-            </div>
-            <div className="border-t border-line p-5">
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="font-semibold">{p.name}</h3>
-                <span className="text-sm text-muted">{formatPrice(p.price)}</span>
-              </div>
-              <p className="mt-1 font-mono text-xs text-muted">
-                {p.connector} · {p.watts} W · {p.lengthCm} cm
-              </p>
-            </div>
-          </Link>
-        ))}
-        <div className="hidden w-[10vw] shrink-0 md:block" />
+        <ol className="mt-10 grid border-t border-ink/15 md:mt-0 md:flex md:border-t-0">
+          {products.map((p, i) => (
+            <li key={p.sku} className="border-b border-ink/15 md:w-[min(24vw,360px)] md:border-b-0 md:border-l md:bg-paper">
+              <Link href={`/produkte/${p.slug}`} className="group flex h-full gap-5 py-5 md:flex-col md:gap-0 md:p-0">
+                <div className="relative aspect-square w-28 shrink-0 bg-paper md:aspect-auto md:w-full md:flex-1">
+                  <Image
+                    src={p.image}
+                    alt={`${p.name} ${p.watts} W, ${p.lengthCm} cm`}
+                    fill
+                    sizes="(min-width: 768px) 24vw, 112px"
+                    className="product-render object-cover"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col justify-between md:flex-none md:px-6 md:pt-5 md:pb-10">
+                  <div className="flex items-baseline justify-between text-sm text-muted tabular-nums">
+                    <span>{String(i + 1).padStart(2, "0")}</span>
+                    <span>{p.sku}</span>
+                  </div>
+                  <h3 className="mt-2 text-lg leading-tight font-medium group-hover:underline group-hover:underline-offset-4">
+                    {p.watts}&nbsp;W, {p.lengthCm}&nbsp;cm {extra(p.features)}
+                  </h3>
+                  <p className="mt-1 text-sm text-ink/70">{p.connector.replace("→", "auf")}</p>
+                  <p className="mt-3 text-sm">{formatPrice(p.price)}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ol>
+        <div className="hidden w-[8vw] shrink-0 md:block" />
       </div>
     </section>
   );

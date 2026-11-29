@@ -8,7 +8,7 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const statement =
-  "Wir glauben, dass ein Ladekabel kein Wegwerfartikel ist. Darum entwickeln wir in Berlin Kabel, die man gern in die Hand nimmt, die halten, was die Verpackung verspricht, und die zeigen, was in ihnen steckt.";
+  "Ein Ladekabel ist das Teil, an das niemand denkt, bis es nicht funktioniert. Unsere sind in Deutschland gestaltet, und wir schreiben auf jede Verpackung, was drin steckt: Leistung, Datenrate, Länge, Material. Und bei fünf davon zeigt der Stecker selbst, ob es stimmt.";
 
 export default function Marke() {
   const root = useRef<HTMLElement>(null);
@@ -18,12 +18,12 @@ export default function Marke() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           gsap.utils.toArray<HTMLElement>("[data-word]", root.current),
-          { opacity: 0.12 },
+          { opacity: 0.18 },
           {
             opacity: 1,
             stagger: 0.05,
             ease: "none",
-            scrollTrigger: { trigger: root.current, start: "top 70%", end: "bottom 60%", scrub: true },
+            scrollTrigger: { trigger: root.current, start: "top 70%", end: "bottom 65%", scrub: true },
           },
         );
       });
@@ -32,9 +32,9 @@ export default function Marke() {
   );
 
   return (
-    <section id="marke" ref={root} className="mx-auto max-w-[1400px] px-5 py-32 md:px-10 md:py-48">
-      <p className="eyebrow text-brand">Designed in Germany · TAS Berlin</p>
-      <p className="mt-8 text-[clamp(1.8rem,4.2vw,3.9rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
+    <section id="marke" ref={root} className="mx-auto grid max-w-[1400px] gap-y-8 px-5 py-28 md:grid-cols-12 md:gap-x-10 md:px-10 md:py-44">
+      <p className="text-sm text-muted md:col-span-2 md:pt-3">Über TAS</p>
+      <p className="text-[clamp(1.7rem,3.4vw,3.2rem)] font-medium leading-[1.1] tracking-[-0.035em] md:col-span-10">
         {statement.split(" ").map((w, i) => (
           <span key={i} data-word>
             {w}{" "}
