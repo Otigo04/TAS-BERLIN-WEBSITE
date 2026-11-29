@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
+import ProductStage from "@/components/three/ProductStage";
 import { formatPrice, getProduct, products } from "@/lib/products";
 
 export function generateStaticParams() {
@@ -31,9 +31,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   return (
     <main>
       <section className="mx-auto grid max-w-[1400px] gap-10 px-5 pt-28 pb-24 md:grid-cols-2 md:px-10 md:pt-36">
-        <div className="relative aspect-[1792/2400] w-full overflow-hidden bg-paper-2 md:sticky md:top-24 md:self-start">
-          <Image src={p.image} alt={`${p.name} ${p.watts} W`} fill priority sizes="(min-width: 768px) 50vw, 100vw" className="product-render object-contain" />
-        </div>
+        <ProductStage
+          image={p.image}
+          model={p.model}
+          alt={`${p.name} ${p.watts} W`}
+          className="aspect-[1792/2400] w-full overflow-hidden bg-paper-2 md:sticky md:top-24 md:self-start"
+        />
         <div className="md:pt-10">
           <Link href="/#kollektion" className="text-sm text-muted hover:text-ink">
             ← Alle Kabel

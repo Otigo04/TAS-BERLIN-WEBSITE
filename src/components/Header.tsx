@@ -12,7 +12,7 @@ export default function Header() {
     <header className="fixed inset-x-0 top-0 z-50 bg-paper/92 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-5 md:h-16 md:px-10">
         <Link href="/" aria-label="TAS BERLIN Startseite" className="flex items-center gap-2.5">
-          <Logo className="h-6 w-auto md:h-7" />
+          <Logo variant="red" priority className="h-7 w-auto md:h-8" />
           <span className="text-sm font-medium tracking-tight">Berlin</span>
         </Link>
         <nav className="flex items-center gap-7 text-sm">

@@ -6,14 +6,16 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import LedDisplay, { setLedValue } from "./LedDisplay";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
- * Position der Watt-Anzeige im Render tas-c08 (1792 × 2400 px), in Prozent.
- * Gemessen an den Segmenten der „88“-Anzeige im transparenten Stecker.
+ * Position des Anzeigefelds im Render tas-c08 (1792 × 2400 px), in Prozent:
+ * x 568–742, y 820–1140 inklusive „W“/„PD“. Das Render zeigt nur „188“,
+ * das echte Kabel drei volle Stellen, daher wird das Feld komplett überdeckt.
  */
-const DISPLAY = { left: 31.5, top: 34.8, width: 9.2, height: 9.4 };
+const DISPLAY = { left: 31.7, top: 34.17, width: 9.71, height: 13.33 };
 const ORIGIN = { x: DISPLAY.left + DISPLAY.width / 2, y: DISPLAY.top + DISPLAY.height / 2 };
 
 const callouts = [
@@ -28,10 +30,10 @@ export default function HeroShowcase() {
   useGSAP(
     () => {
       const q = gsap.utils.selector(root);
-      const digits = q<HTMLSpanElement>("[data-digits]")[0];
+      const led = q("[data-readout]")[0];
       const meter = { w: 0 };
       const render = () => {
-        if (digits) digits.textContent = String(Math.round(meter.w)).padStart(3, " ");
+        setLedValue(led, meter.w);
       };
 
       const mm = gsap.matchMedia();
@@ -163,7 +165,7 @@ export default function HeroShowcase() {
               <div
                 data-readout
                 aria-hidden
-                className="absolute flex flex-col items-center justify-center rounded-[0.3cqw] bg-[#17110f]/90"
+                className="absolute"
                 style={{
                   left: `${DISPLAY.left}%`,
                   top: `${DISPLAY.top}%`,
@@ -171,10 +173,7 @@ export default function HeroShowcase() {
                   height: `${DISPLAY.height}%`,
                 }}
               >
-                <span data-digits className="led-digits whitespace-pre text-[3.1cqw] leading-none font-medium">
-                  {"  0"}
-                </span>
-                <span className="led-digits mt-[0.8cqw] text-[1.5cqw] leading-none">W</span>
+                <LedDisplay />
               </div>
             </div>
           </div>

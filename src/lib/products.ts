@@ -26,6 +26,8 @@ export interface Product {
   material: string;
   features: Feature[];
   image: string;
+  /** Optionales 3D-Modell (GLB) unter public/models. Ersetzt auf der Produktseite das Bild. */
+  model?: string;
   /** Preis in Euro-Cent; null solange Orhan keine Preise geliefert hat. */
   price: number | null;
   tagline: string;

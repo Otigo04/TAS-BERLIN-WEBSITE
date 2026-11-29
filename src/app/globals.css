@@ -8,7 +8,8 @@
   --line: #d9d5cd;
   --brand: #8a1c2c;
   --brand-deep: #5e111d;
-  --led: #ff5a36;
+  --led: #35f2d4;
+  --led-off: #34383c;
 }
 
 @theme inline {
@@ -55,13 +56,18 @@ html.lenis body {
   scroll-behavior: auto !important;
 }
 
-.led-digits {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
-  color: var(--led);
-  text-shadow:
-    0 0 6px rgba(255, 90, 54, 0.9),
-    0 0 18px rgba(255, 90, 54, 0.55);
+
+/* Watt-Anzeige im Stecker */
+.led-seg {
+  fill: var(--led-off);
+  transition: fill 60ms linear;
+}
+.led-seg.led-on {
+  fill: var(--led);
+}
+.led-label {
+  fill: #a9fbee;
+  font: 600 44px var(--font-geist-sans), system-ui, sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {
