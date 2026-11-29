@@ -22,12 +22,17 @@ npm run lint
 
 | Pfad | Inhalt |
 | --- | --- |
-| `src/app/page.tsx` | Startseite (Showroom) |
-| `src/app/produkte/[slug]` | Produktseiten, statisch generiert |
+| `src/app/[lang]/page.tsx` | Startseite (Showroom), `/de` und `/en` |
+| `src/app/[lang]/produkte/[slug]` | Produktseiten, statisch generiert |
+| `src/i18n/de.ts`, `en.ts` | Alle Texte auf Deutsch und Englisch |
+| `src/middleware.ts` | Leitet `/` nach Browsersprache auf `/de` oder `/en` |
 | `src/components/hero/HeroShowcase.tsx` | Hero: Kamerafahrt auf die Live-Watt-Anzeige |
-| `src/components/Kollektion.tsx` | Horizontal scrollende Produktreihe |
+| `src/components/Scenes.tsx` | Drei farbige Vollbild-Szenen (Display, Magnetic, 240 W) |
+| `src/components/Kollektion.tsx` | Produktraster mit Filter (GSAP Flip) |
+| `src/components/Vergleich.tsx` | Vergleichstabelle aller Kabel |
+| `src/components/B2B.tsx` | B2B-Anfrage (öffnet E-Mail an die Adresse von der Verpackung) |
 | `src/lib/products.ts` | Produktkatalog (aus den Verpackungs-Druckdateien abgeleitet) |
-| `public/products` | Produkt-Renders aus den Verpackungen (WebP) |
+| `public/products` | Produkt-Renders aus den Verpackungen (WebP), `cut/` freigestellt mit Transparenz |
 | `public/brand/` | Original-Logos (rot, schwarz, Schriftzug, Kabeldruck grau/weiß) |
 | `src/components/hero/LedDisplay.tsx` | Nachbau der dreistelligen Watt-Anzeige (gedrehte 7-Segment-Stellen) |
 | `src/components/three/` | 3D-Viewer für GLB-Modelle (react-three-fiber) mit Drehung und Explosionsansicht |

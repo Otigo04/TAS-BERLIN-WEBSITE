@@ -1,30 +1,34 @@
 import Link from "next/link";
 import Logo from "./Logo";
+import type { Dictionary } from "@/i18n";
+import type { Locale } from "@/i18n/config";
 
-export default function Footer() {
+export default function Footer({ t, nav, lang, switchLabel }: { t: Dictionary["footer"]; nav: Dictionary["nav"]; lang: Locale; switchLabel: string }) {
+  const other = lang === "de" ? "en" : "de";
   return (
-    <footer className="border-t border-ink">
-      <div className="mx-auto grid max-w-[1400px] gap-10 px-5 py-12 text-sm md:grid-cols-12 md:px-10">
-        <div className="md:col-span-6">
-          <Logo variant="black" className="h-9 w-auto" />
-        </div>
+    <footer data-theme="dark" className="bg-night text-paper">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 pt-16 pb-10 text-sm md:grid-cols-12 md:px-10">
+        <p className="text-paper/55 md:col-span-6">{t.designed}</p>
         <ul className="space-y-1.5 md:col-span-3">
-          <li><Link href="/#kollektion" className="hover:underline hover:underline-offset-4">Alle Kabel</Link></li>
-          <li><Link href="/#technik" className="hover:underline hover:underline-offset-4">Technik</Link></li>
-          <li><Link href="/#marke" className="hover:underline hover:underline-offset-4">Über TAS</Link></li>
+          <li className="mb-3 text-paper/45">{t.shop}</li>
+          <li><Link href={`/${lang}#kollektion`} className="hover:text-led">{nav.collection}</Link></li>
+          <li><Link href={`/${lang}#funktionen`} className="hover:text-led">{nav.features}</Link></li>
+          <li><Link href={`/${lang}#b2b`} className="hover:text-led">{nav.b2b}</Link></li>
+          <li><Link href={`/${other}`} hrefLang={other} className="hover:text-led">{switchLabel}</Link></li>
         </ul>
-        <ul className="space-y-1.5 text-muted md:col-span-3">
-          <li>Impressum (folgt)</li>
-          <li>Datenschutz (folgt)</li>
-          <li>AGB und Widerruf (folgt)</li>
+        <ul className="space-y-1.5 text-paper/55 md:col-span-3">
+          <li className="mb-3 text-paper/45">{t.legal}</li>
+          <li>{t.imprint}</li>
+          <li>{t.privacy}</li>
+          <li>{t.terms}</li>
         </ul>
       </div>
-      <div className="mx-auto max-w-[1400px] px-5 pb-10 md:px-10">
-        <Logo variant="wordmark" className="h-auto w-full opacity-95" />
+      <div className="mx-auto max-w-[1440px] px-5 pb-8 md:px-10">
+        <Logo variant="wordmark" className="h-auto w-full" />
       </div>
-      <div className="mx-auto flex max-w-[1400px] flex-col justify-between gap-2 px-5 pb-8 text-xs text-muted md:flex-row md:px-10">
+      <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-2 border-t border-paper/15 px-5 py-6 text-xs text-paper/45 md:flex-row md:px-10">
         <span>© {new Date().getFullYear()} TAS Berlin</span>
-        <span>Lightning is a trademark of Apple Inc.</span>
+        <span>{t.trademark}</span>
       </div>
     </footer>
   );

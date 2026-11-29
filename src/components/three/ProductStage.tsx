@@ -64,7 +64,7 @@ export default function ProductStage({
       {use3d && model ? (
         <ProductModel src={model} motion={motion} className="absolute inset-0" />
       ) : (
-        <Image src={image} alt={alt} fill priority sizes="(min-width: 768px) 50vw, 100vw" className="product-render object-contain" />
+        <Image src={image} alt={alt} fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-contain p-[8%]" />
       )}
     </div>
   );
