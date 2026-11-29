@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f4f2ee;
+  --paper-2: #ebe8e2;
+  --ink: #131313;
+  --muted: #6d6a64;
+  --line: #d9d5cd;
+  --brand: #8a1c2c;
+  --brand-deep: #5e111d;
+  --led: #ff5a36;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-led: var(--led);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* Produkt-Renders haben weißen Hintergrund: multiply lässt ihn im Papierton verschwinden. */
+.product-render {
+  mix-blend-mode: multiply;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.led-digits {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--led);
+  text-shadow:
+    0 0 6px rgba(255, 90, 54, 0.9),
+    0 0 18px rgba(255, 90, 54, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
