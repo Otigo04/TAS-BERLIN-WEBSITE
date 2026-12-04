@@ -144,11 +144,14 @@ export default function ProductModel({
         <directionalLight position={[3, 5, 4]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
         <Suspense fallback={null}>
           <Model src={src} motion={motion} explodeDistance={explodeDistance} />
-          {/* Studio-Licht ohne externe HDRI-Datei */}
-          <Environment resolution={256}>
-            <Lightformer form="rect" intensity={3} position={[0, 3, 2]} scale={[6, 2, 1]} />
-            <Lightformer form="rect" intensity={1.5} position={[-4, 0, 1]} rotation-y={Math.PI / 2} scale={[4, 6, 1]} />
-            <Lightformer form="rect" intensity={1} position={[4, 0, -1]} rotation-y={-Math.PI / 2} scale={[4, 6, 1]} />
+          {/* Studio-Licht ohne externe HDRI-Datei: Softbox oben, zwei Lichtstreifen für lange Reflexe auf Gehäuse und Gold */}
+          <Environment resolution={512}>
+            <Lightformer form="rect" intensity={2.4} position={[0, 4, 1]} rotation-x={Math.PI / 2} scale={[6, 6, 1]} />
+            <Lightformer form="rect" intensity={4} position={[-3.2, 0.5, 1.5]} rotation-y={Math.PI / 2.4} scale={[0.7, 7, 1]} />
+            <Lightformer form="rect" intensity={3} position={[3.2, 0.5, 0.5]} rotation-y={-Math.PI / 2.4} scale={[0.7, 7, 1]} />
+            <Lightformer form="rect" intensity={1.2} position={[0, 1, -4]} scale={[6, 2, 1]} />
+            <Lightformer form="rect" intensity={0.7} position={[1.5, 1.2, 5]} rotation-y={Math.PI} scale={[3, 2, 1]} />
+            <Lightformer form="rect" intensity={0.6} position={[0, -3, 3]} rotation-x={-Math.PI / 3} scale={[6, 3, 1]} />
           </Environment>
         </Suspense>
         <ContactShadows position={[0, -1.35, 0]} opacity={0.35} blur={2.6} scale={6} far={2} />

@@ -6,7 +6,7 @@ Bezug: USB-C-Steckerbreite 8,34 mm. Modell-Einheit = 1 cm.
 
 - `tas-c08-240w.blend` – Quelldatei (Blender 4.3), mit Studio (Papierton #F4F2EE), Kamera und
   Explosions-Animation (Bild 1–120: zu → offen → zu, E-Marker glüht in Bordeaux).
-- `../../public/models/tas-c08-240w.glb` – Web-Export, Draco-komprimiert, WebP-Texturen, ca. 125 KB.
+- `../../public/models/tas-c08-240w.glb` – Web-Export, Draco-komprimiert, WebP-Texturen (Geflecht-Normal-Map, Roughness-Maps), ca. 280 KB.
 - `renders/` – Vorschau-Renders (Cycles).
 
 ## Bauteile im GLB
