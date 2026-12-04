@@ -84,7 +84,7 @@ export const products: Product[] = [
     sku: "TAS-C08", slug: "usb-c-display-kabel-240w-200cm", name: "USB-C Display Cable", line: "Display", plug: "USB-C",
     watts: 240, lengthCm: 200, dataMbps: 480, protocol: "USB PD 3.1 · E-Marker", material: braid,
     features: ["live-watt-display", "pd", "e-marker", "nylon-braid", "pure-copper"],
-    image: "/products/tas-c08.webp", cutout: "/products/cut/tas-c08.webp", price: null,
+    image: "/products/tas-c08.webp", cutout: "/products/cut/tas-c08.webp", model: "/models/tas-c08-240w.glb", price: null,
     tagline: { de: "Volle 240 W. Und du siehst jedes einzelne Watt.", en: "A full 240 W. And you see every single watt." },
   },
   {

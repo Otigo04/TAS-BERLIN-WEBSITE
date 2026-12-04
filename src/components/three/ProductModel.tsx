@@ -15,57 +15,105 @@ export interface ModelMotion {
 interface Part {
   obj: THREE.Object3D;
   base: THREE.Vector3;
-  dir: THREE.Vector3;
+  /** Versatz bei voller Explosion, in Modell-Einheiten */
+  offset: THREE.Vector3;
 }
 
+/** Markenfarbe für hervorgehobene Bauteile (E-Marker) */
+const HIGHLIGHT = new THREE.Color("#8A1C2C");
+
+/**
+ * Teile mit `extras.explode` im GLB (aus Blender, landet in `userData.explode`)
+ * fahren genau um diesen Versatz auseinander. Modelle ohne diese Angabe
+ * zerfallen wie bisher radial vom Mittelpunkt weg.
+ */
 function Model({ src, motion, explodeDistance }: { src: string; motion: RefObject<ModelMotion>; explodeDistance: number }) {
   const { scene } = useGLTF(src);
   const group = useRef<THREE.Group>(null);
   const model = useMemo(() => scene.clone(true), [scene]);
 
-  // Modell auf Einheitsgröße bringen und Explosionsrichtungen je Teil merken
-  const { scale, parts } = useMemo(() => {
+  const { scaleAssembled, scaleExploded, parts } = useMemo(() => {
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
-    const s = 2.4 / Math.max(size.x, size.y, size.z, 1e-6);
-    const meshes: Part[] = [];
-    model.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) {
-        const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
-        const dir = c.sub(center);
-        // Teile ohne Versatz fahren entlang der Längsachse
-        if (dir.lengthSq() < 1e-8) dir.set(0, 1, 0);
-        meshes.push({ obj: o, base: o.position.clone(), dir: dir.normalize().multiplyScalar(Math.max(size.x, size.y, size.z)) });
-      }
-    });
-    return { scale: s, parts: meshes };
-  }, [model]);
+    const maxDim = Math.max(size.x, size.y, size.z, 1e-6);
+    const list: Part[] = [];
+    const exploded = box.clone();
 
+    model.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      // Teil = oberster benannter Knoten unter der Szene (Mesh selbst oder seine Gruppe)
+      let node: THREE.Object3D = mesh;
+      while (node.parent && node.parent !== model && !node.userData.explode) node = node.parent;
+      if (list.some((p) => p.obj === node)) return;
+
+      const e = node.userData.explode as number[] | undefined;
+      let offset: THREE.Vector3;
+      if (Array.isArray(e) && e.length === 3) {
+        offset = new THREE.Vector3(e[0], e[1], e[2]);
+      } else {
+        const c = new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3()).sub(center);
+        if (c.lengthSq() < 1e-8) c.set(0, 1, 0);
+        offset = c.normalize().multiplyScalar(maxDim * explodeDistance);
+      }
+      list.push({ obj: node, base: node.position.clone(), offset });
+      const partBox = new THREE.Box3().setFromObject(node);
+      exploded.union(partBox.translate(offset));
+
+    });
+
+    const exSize = exploded.getSize(new THREE.Vector3());
+    return {
+      scaleAssembled: 2.4 / maxDim,
+      scaleExploded: 2.4 / Math.max(exSize.x, exSize.y, exSize.z, 1e-6),
+      parts: list,
+    };
+  }, [model, explodeDistance]);
+
+  // Materialien des E-Markers bekommen eine eigene Kopie, damit nur er leuchtet
+  const highlights = useRef<THREE.MeshStandardMaterial[]>([]);
   useLayoutEffect(() => {
+    const glow: THREE.MeshStandardMaterial[] = [];
     model.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (m.isMesh) {
-        m.castShadow = true;
-        m.receiveShadow = true;
-      }
+      if (!m.isMesh) return;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      if (!/emarker/i.test(m.name) && !/emarker/i.test(m.parent?.name ?? "")) return;
+      const swap = (mat: THREE.Material) => {
+        if (!/chip/i.test(mat.name)) return mat;
+        const c = (mat.userData.tasGlow ? mat : mat.clone()) as THREE.MeshStandardMaterial;
+        c.userData.tasGlow = true;
+        c.emissive = HIGHLIGHT.clone();
+        glow.push(c);
+        return c;
+      };
+      m.material = Array.isArray(m.material) ? m.material.map(swap) : swap(m.material);
     });
+    highlights.current = glow;
   }, [model]);
 
+  const target = useMemo(() => new THREE.Vector3(), []);
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
     const { turn, explode } = motion.current ?? { turn: 0, explode: 0 };
-    const targetY = turn * Math.PI * 2;
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, targetY, 6, dt);
+    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, turn * Math.PI * 2, 6, dt);
+    const s = THREE.MathUtils.lerp(scaleAssembled, scaleExploded, explode);
+    g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, s, 6, dt));
+    const k = 1 - Math.exp(-8 * dt);
     for (const p of parts) {
-      const target = p.base.clone().addScaledVector(p.dir, explode * explodeDistance);
-      p.obj.position.lerp(target, 1 - Math.exp(-8 * dt));
+      target.copy(p.base).addScaledVector(p.offset, explode);
+      p.obj.position.lerp(target, k);
     }
+    // E-Marker glüht in Bordeaux, sobald das Kabel offen ist
+    const glow = THREE.MathUtils.smoothstep(explode, 0.55, 0.95) * 2.5;
+    for (const m of highlights.current) m.emissiveIntensity = THREE.MathUtils.damp(m.emissiveIntensity, glow, 6, dt);
   });
 
   return (
-    <group ref={group} scale={scale}>
+    <group ref={group} scale={scaleAssembled}>
       <Center>
         <primitive object={model} />
       </Center>
