@@ -22,6 +22,54 @@ const en: Dictionary = {
     toProduct: "View product",
     allCables: "All ten cables",
   },
+  story: {
+    chapters: [
+      {
+        id: "display",
+        kicker: "Live display",
+        title: "Every watt in sight.",
+        text: "Three digits in the plug show the power flowing right now. If the charger, cable or device holds back, you see it instantly.",
+        stat: "240 W",
+      },
+      {
+        id: "housing",
+        kicker: "Housing",
+        title: "See-through, all the way in.",
+        text: "The tinted housing shows what others hide: board, display and electronics, cleanly built into a tiny space.",
+        stat: "TAS-C08",
+      },
+      {
+        id: "pd",
+        kicker: "USB Power Delivery 3.1",
+        title: "A full 240 W. One cable.",
+        text: "The USB-C plug negotiates the right power with the charger. From smartphones to laptops with a 240 W charger.",
+        stat: "PD 3.1",
+      },
+      {
+        id: "emarker",
+        kicker: "E-marker chip",
+        title: "A cable that knows its limits.",
+        text: "The e-marker tells the charger this cable safely carries 240 W. Without it, most chargers stop at 60 W.",
+        stat: "E-marker",
+      },
+      {
+        id: "braid",
+        kicker: "Nylon braid",
+        title: "Made for every day.",
+        text: "Dense nylon braid outside, strain relief at the plug. 200 cm long, so it reaches from desk to socket.",
+        stat: "200 cm",
+      },
+      {
+        id: "copper",
+        kicker: "Conductor",
+        title: "100% copper. Six wires.",
+        text: "A pure copper core under a shield: less resistance, less heat, more power that arrives. Plus 480 Mbps data.",
+        stat: "100% Cu",
+      },
+    ],
+    exploded: "Eighteen parts. One cable.",
+    progress: "Part",
+  },
   scenes: [
     {
       kicker: "Display",

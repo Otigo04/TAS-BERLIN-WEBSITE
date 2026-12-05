@@ -20,6 +20,54 @@ const de = {
     toProduct: "Zum Produkt",
     allCables: "Alle zehn Kabel",
   },
+  story: {
+    chapters: [
+      {
+        id: "display",
+        kicker: "Live-Anzeige",
+        title: "Jedes Watt im Blick.",
+        text: "Drei Stellen im Stecker zeigen in Echtzeit, welche Leistung gerade fließt. Drosselt Ladegerät, Kabel oder Gerät, siehst du es sofort.",
+        stat: "240 W",
+      },
+      {
+        id: "housing",
+        kicker: "Gehäuse",
+        title: "Durchsichtig bis ins Innere.",
+        text: "Das getönte Gehäuse zeigt, was andere verstecken: Platine, Anzeige und Elektronik, sauber auf engstem Raum verbaut.",
+        stat: "TAS-C08",
+      },
+      {
+        id: "pd",
+        kicker: "USB Power Delivery 3.1",
+        title: "Volle 240 W. Mit einem Kabel.",
+        text: "Der USB-C-Stecker handelt mit dem Netzteil die passende Leistung aus. Vom Smartphone bis zum Notebook mit 240-W-Netzteil.",
+        stat: "PD 3.1",
+      },
+      {
+        id: "emarker",
+        kicker: "E-Marker-Chip",
+        title: "Das Kabel weiß, was es kann.",
+        text: "Der E-Marker meldet dem Netzteil, dass dieses Kabel 240 W sicher trägt. Ohne ihn bleiben die meisten Netzteile bei 60 W stehen.",
+        stat: "E-Marker",
+      },
+      {
+        id: "braid",
+        kicker: "Nylon-Geflecht",
+        title: "Gemacht für jeden Tag.",
+        text: "Dichtes Nylon-Geflecht außen, ein Knickschutz am Stecker. 200 cm lang, damit das Kabel vom Schreibtisch bis zur Steckdose reicht.",
+        stat: "200 cm",
+      },
+      {
+        id: "copper",
+        kicker: "Leiter",
+        title: "100 % Kupfer. Sechs Adern.",
+        text: "Reiner Kupferkern unter einer Abschirmung: weniger Widerstand, weniger Wärme, mehr Leistung, die ankommt. Dazu Daten mit 480 Mbps.",
+        stat: "100 % Cu",
+      },
+    ],
+    exploded: "Achtzehn Teile. Ein Kabel.",
+    progress: "Bauteil",
+  },
   scenes: [
     {
       kicker: "Display",

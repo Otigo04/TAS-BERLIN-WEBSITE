@@ -23,7 +23,7 @@ function hasWebGL() {
 /**
  * Zeigt das 3D-Modell, wenn eins hinterlegt ist und der Browser WebGL kann,
  * sonst das Produktbild. Beim Scrollen durch den Block dreht sich das Modell
- * einmal und fährt in der Mitte kurz auseinander.
+ * ins Bild, zeigt in der Mitte die Vorderseite und fährt dort auseinander.
  */
 export default function ProductStage({
   image,
@@ -52,8 +52,11 @@ export default function ProductStage({
       end: "bottom top",
       onUpdate: (self) => {
         const p = self.progress;
-        motion.current.turn = p;
-        motion.current.explode = Math.sin(Math.PI * Math.min(1, Math.max(0, (p - 0.25) / 0.5)));
+        // Mitte des Blocks: Kabel zeigt nach vorn und fährt auseinander,
+        // davor und danach dreht es sich ein Stück hinein bzw. hinaus.
+        const open = Math.min(1, Math.max(0, (p - 0.25) / 0.5));
+        motion.current.explode = Math.sin(Math.PI * open);
+        motion.current.turn = p < 0.25 ? (p - 0.25) * 1.4 : p > 0.75 ? (p - 0.75) * 1.4 : 0;
       },
     });
     return () => st.kill();
