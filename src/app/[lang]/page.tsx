@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import HeroShowcase from "@/components/hero/HeroShowcase";
+import CableStory from "@/components/hero/CableStory";
 import Scenes from "@/components/Scenes";
 import Kollektion from "@/components/Kollektion";
 import Vergleich from "@/components/Vergleich";
@@ -17,7 +17,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const t = getDictionary(lang);
   return (
     <main>
-      <HeroShowcase t={t.hero} lang={lang} />
+      <CableStory hero={t.hero} story={t.story} lang={lang} />
       <Scenes t={t.scenes} />
       <Kollektion t={t.collection} lang={lang} priceTbd={t.product.priceTbd} />
       <Vergleich t={t.compare} lang={lang} />

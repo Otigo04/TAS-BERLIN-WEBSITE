@@ -10,10 +10,22 @@ export interface ModelMotion {
   turn: number;
   /** 0 → 1: Teile fahren auseinander (Explosionsansicht) */
   explode: number;
+  /** Optional: Explosion je Bauteil (Knotenname aus Blender), 0 → 1. Fehlt ein Name, gilt `explode`. */
+  parts?: Record<string, number>;
+  /** Optional: Neigung nach vorn in Umdrehungen (für Drei-Viertel-Ansicht) */
+  tilt?: number;
+  /**
+   * Optional: Bildausschnitt. `focus` ist die Höhe im Modell (Blender-Einheiten, Z-oben → Y),
+   * die in die Bildmitte rückt; `x` schiebt seitlich (Weltkoordinaten), `zoom` vergrößert.
+   */
+  frame?: { x: number; y?: number; focus: number; zoom: number };
+  /** Optional: eigener Explosionsversatz je Bauteil (überschreibt den Wert aus Blender) */
+  offsets?: Record<string, [number, number, number]>;
 }
 
 interface Part {
   obj: THREE.Object3D;
+  name: string;
   base: THREE.Vector3;
   /** Versatz bei voller Explosion, in Modell-Einheiten */
   offset: THREE.Vector3;
@@ -32,7 +44,7 @@ function Model({ src, motion, explodeDistance }: { src: string; motion: RefObjec
   const group = useRef<THREE.Group>(null);
   const model = useMemo(() => scene.clone(true), [scene]);
 
-  const { scaleAssembled, scaleExploded, parts } = useMemo(() => {
+  const { scaleAssembled, scaleExploded, parts, centerY } = useMemo(() => {
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
@@ -57,7 +69,7 @@ function Model({ src, motion, explodeDistance }: { src: string; motion: RefObjec
         if (c.lengthSq() < 1e-8) c.set(0, 1, 0);
         offset = c.normalize().multiplyScalar(maxDim * explodeDistance);
       }
-      list.push({ obj: node, base: node.position.clone(), offset });
+      list.push({ obj: node, name: node.name, base: node.position.clone(), offset });
       const partBox = new THREE.Box3().setFromObject(node);
       exploded.union(partBox.translate(offset));
 
@@ -68,6 +80,7 @@ function Model({ src, motion, explodeDistance }: { src: string; motion: RefObjec
       scaleAssembled: 2.4 / maxDim,
       scaleExploded: 2.4 / Math.max(exSize.x, exSize.y, exSize.z, 1e-6),
       parts: list,
+      centerY: center.y,
     };
   }, [model, explodeDistance]);
 
@@ -95,20 +108,28 @@ function Model({ src, motion, explodeDistance }: { src: string; motion: RefObjec
   }, [model]);
 
   const target = useMemo(() => new THREE.Vector3(), []);
+  const custom = useMemo(() => new THREE.Vector3(), []);
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
-    const { turn, explode } = motion.current ?? { turn: 0, explode: 0 };
+    const { turn, explode, parts: perPart, tilt = 0, frame, offsets } = motion.current ?? { turn: 0, explode: 0 };
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, turn * Math.PI * 2, 6, dt);
-    const s = THREE.MathUtils.lerp(scaleAssembled, scaleExploded, explode);
+    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, tilt * Math.PI * 2, 6, dt);
+    const s = THREE.MathUtils.lerp(scaleAssembled, scaleExploded, explode) * (frame?.zoom ?? 1);
     g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, s, 6, dt));
+    if (frame) {
+      g.position.x = THREE.MathUtils.damp(g.position.x, frame.x, 6, dt);
+      g.position.y = THREE.MathUtils.damp(g.position.y, (frame.y ?? 0) - (frame.focus - centerY) * g.scale.x, 6, dt);
+    }
     const k = 1 - Math.exp(-8 * dt);
     for (const p of parts) {
-      target.copy(p.base).addScaledVector(p.offset, explode);
+      const o = offsets?.[p.name];
+      const off = o ? custom.set(o[0], o[1], o[2]) : p.offset;
+      target.copy(p.base).addScaledVector(off, perPart?.[p.name] ?? explode);
       p.obj.position.lerp(target, k);
     }
     // E-Marker glüht in Bordeaux, sobald das Kabel offen ist
-    const glow = THREE.MathUtils.smoothstep(explode, 0.55, 0.95) * 2.5;
+    const glow = THREE.MathUtils.smoothstep(perPart?.EMarker_Chip ?? explode, 0.55, 0.95) * 2.5;
     for (const m of highlights.current) m.emissiveIntensity = THREE.MathUtils.damp(m.emissiveIntensity, glow, 6, dt);
   });
 
@@ -131,11 +152,13 @@ export default function ProductModel({
   motion,
   explodeDistance = 0.2,
   className,
+  shadow = true,
 }: {
   src: string;
   motion: RefObject<ModelMotion>;
   explodeDistance?: number;
   className?: string;
+  shadow?: boolean;
 }) {
   return (
     <div className={className}>
@@ -154,7 +177,7 @@ export default function ProductModel({
             <Lightformer form="rect" intensity={0.6} position={[0, -3, 3]} rotation-x={-Math.PI / 3} scale={[6, 3, 1]} />
           </Environment>
         </Suspense>
-        <ContactShadows position={[0, -1.35, 0]} opacity={0.35} blur={2.6} scale={6} far={2} />
+        {shadow && <ContactShadows position={[0, -1.35, 0]} opacity={0.35} blur={2.6} scale={6} far={2} />}
       </Canvas>
     </div>
   );
