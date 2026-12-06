@@ -28,16 +28,19 @@ function hasWebGL() {
 export default function ProductStage({
   image,
   model,
+  coil = false,
   alt,
   className = "",
 }: {
   image: string;
   model?: string;
+  /** Magnetkabel: geht einmal auseinander und schnappt zusammen, sobald die Bühne sichtbar ist */
+  coil?: boolean;
   alt: string;
   className?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const motion = useRef<ModelMotion>({ turn: 0, explode: 0 });
+  const motion = useRef<ModelMotion>({ turn: 0, explode: 0, progress: 0, tilt: coil ? 0.045 : 0 });
   const [use3d, setUse3d] = useState(false);
 
   useEffect(() => {
@@ -46,6 +49,25 @@ export default function ProductStage({
 
   useEffect(() => {
     if (!use3d || !root.current) return;
+    if (coil) {
+      const m = motion.current;
+      const run = () => gsap.fromTo(m, { progress: 0 }, { progress: 1, duration: 6, ease: "none", overwrite: true });
+      const st = ScrollTrigger.create({
+        trigger: root.current,
+        start: "top 80%",
+        onEnter: run,
+        onLeaveBack: () => {
+          gsap.killTweensOf(m);
+          m.progress = 0;
+        },
+      });
+      // Bühne schon beim Laden sichtbar: kein onEnter, also gleich starten
+      if (root.current.getBoundingClientRect().top < window.innerHeight * 0.8) run();
+      return () => {
+        st.kill();
+        gsap.killTweensOf(m);
+      };
+    }
     const st = ScrollTrigger.create({
       trigger: root.current,
       start: "top bottom",
@@ -60,12 +82,12 @@ export default function ProductStage({
       },
     });
     return () => st.kill();
-  }, [use3d]);
+  }, [use3d, coil]);
 
   return (
     <div ref={root} className={`relative ${className}`}>
       {use3d && model ? (
-        <ProductModel src={model} motion={motion} className="absolute inset-0" />
+        <ProductModel src={model} motion={motion} kind={coil ? "coil" : "explode"} className="absolute inset-0" />
       ) : (
         <Image src={image} alt={alt} fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-contain p-[8%]" />
       )}

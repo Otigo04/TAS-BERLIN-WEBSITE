@@ -70,6 +70,17 @@ const en: Dictionary = {
     exploded: "Eighteen parts. One cable.",
     progress: "Part",
   },
+  select: {
+    kicker: "In 3D",
+    title: "Pick your cable.",
+    text: "Tap a cable and scroll. It shows you what is inside.",
+    actions: {
+      explode: "Scroll: the cable comes apart into its components.",
+      coil: "Scroll: the loops float apart and snap back together magnetically.",
+    },
+    scroll: "Scroll",
+    toProduct: "View product",
+  },
   scenes: [
     {
       kicker: "Display",

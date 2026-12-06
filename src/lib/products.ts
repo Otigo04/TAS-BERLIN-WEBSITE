@@ -25,6 +25,8 @@ export interface Product {
   cutout: string;
   /** Optionales 3D-Modell (GLB) unter public/models. Ersetzt auf der Produktseite das Bild. */
   model?: string;
+  /** Was das 3D-Modell beim Scrollen zeigt: Explosionsansicht (Standard) oder magnetisches Aufrollen */
+  modelKind?: "explode" | "coil";
   /** Preis in Euro-Cent; null solange keine Preise feststehen. */
   price: number | null;
   tagline: L;
@@ -99,7 +101,7 @@ export const products: Product[] = [
     watts: 240, lengthCm: 150, dataMbps: 480, protocol: "USB PD 3.1",
     material: { de: "Magnetisches Nylon-Geflecht, 100 % Kupferkern", en: "Magnetic nylon braid, 100% copper core" },
     features: ["magnetic", "pd", "nylon-braid", "pure-copper"],
-    image: "/products/tas-c10.webp", cutout: "/products/cut/tas-c10.webp", price: null,
+    image: "/products/tas-c10.webp", cutout: "/products/cut/tas-c10.webp", model: "/models/tas-c10-magnet.glb", modelKind: "coil", price: null,
     tagline: { de: "Rollt sich von selbst auf. Kein Knoten, kein Kabelsalat.", en: "Coils itself up. No knots, no tangle." },
   },
 ];

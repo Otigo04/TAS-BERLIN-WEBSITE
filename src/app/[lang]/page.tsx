@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import CableStory from "@/components/hero/CableStory";
 import Scenes from "@/components/Scenes";
+import CableSelect from "@/components/CableSelect";
 import Kollektion from "@/components/Kollektion";
 import Vergleich from "@/components/Vergleich";
 import Qualitaet from "@/components/Qualitaet";
@@ -19,6 +20,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     <main>
       <CableStory hero={t.hero} story={t.story} lang={lang} />
       <Scenes t={t.scenes} />
+      <CableSelect t={t.select} lang={lang} />
       <Kollektion t={t.collection} lang={lang} priceTbd={t.product.priceTbd} />
       <Vergleich t={t.compare} lang={lang} />
       <Qualitaet t={t.quality} />

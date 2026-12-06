@@ -34,3 +34,28 @@ liest das als `userData.explode`.
 In Blender die Collection `TAS_C08` auswählen, Bild 1 einstellen, dann
 File → Export → glTF 2.0: GLB, „Selected Objects“, „Custom Properties“ an, Animation aus,
 Draco an (Level 7), Bildformat WebP.
+
+---
+
+# 3D-Modell TAS-C10 (Magnetic Cable 240 W, 150 cm) – Magnet-Spule
+
+Nachgebaut nach `public/products/tas-c10.webp` und der Verpackung TAS-C10: silbergraues, seidiges
+Nylon-Geflecht (feiner Köper), champagnerfarbene Alu-Gehäuse (#D6CBB6) als Quader mit kleinen runden Kanten,
+Stahl-Stecker. Blaue gestrichelte Feldlinien zwischen den Windungen wie auf der Verpackung.
+
+- `tas-c10-magnet.blend` – Quelldatei (Blender 4.3): Collection `C10_Web` (Stecker + Geflecht-Material fürs Web).
+  Die ausgeblendete Collection `TAS_C10` ist das alte Rig und wird nicht mehr genutzt.
+- `../../public/models/tas-c10-magnet.glb` – Web-Export nur mit Stecker (`C10_Plug`) und Geflecht-Material
+  (`C10_Braid_Sample`), Draco + WebP, ca. 310 KB. Das Kabel selbst baut der Browser.
+
+## Ablauf (Fortschritt 0 → 1)
+
+1. Geschlossene Spule, ca. 4,5 Windungen eng aufeinander.
+2. Die Windungen lösen sich von oben nach unten und schweben wie eine gedehnte Feder auseinander
+   (unterste Windung bleibt liegen). Zwischen ihnen laufen blaue Feldlinien.
+3. Ab ca. 0,56 zieht der Magnet sie wieder zusammen: immer schneller, Kontakt mit kleinem Rückfedern
+   und kurzem blauen Aufleuchten an der Kontaktstelle.
+
+Geometrie und Zeitplan: `src/lib/magnetCoil.ts`. Darstellung: `src/components/three/MagnetCoil.tsx`
+(Schlauch jedes Bild neu aus der Kurve, Feldlinien als InstancedMesh). Den Fortschritt liefert
+`motion.progress`: auf der Startseite (`CableSelect`) der Scroll, auf der Produktseite ein einmaliges Abspielen.

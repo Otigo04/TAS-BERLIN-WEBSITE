@@ -43,6 +43,7 @@ export default async function ProductPage({ params }: { params: Promise<{ lang: 
         <ProductStage
           image={p.cutout}
           model={p.model}
+          coil={p.modelKind === "coil"}
           alt={`${p.name} ${p.watts} W`}
           className={`aspect-[4/5] w-full overflow-hidden md:sticky md:top-24 md:self-start ${stageBg[p.line]}`}
         />

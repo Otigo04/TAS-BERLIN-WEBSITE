@@ -4,6 +4,7 @@ import { Suspense, useLayoutEffect, useMemo, useRef, type RefObject } from "reac
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Center, ContactShadows, Environment, Lightformer, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import MagnetCoil, { COIL_FLOOR } from "./MagnetCoil";
 
 export interface ModelMotion {
   /** 0 → 1: eine volle Drehung um die Hochachse */
@@ -19,6 +20,8 @@ export interface ModelMotion {
    * die in die Bildmitte rückt; `x` schiebt seitlich (Weltkoordinaten), `zoom` vergrößert.
    */
   frame?: { x: number; y?: number; focus: number; zoom: number };
+  /** Optional: Fortschritt einer Bewegung im Modell, 0 → 1 (Magnetkabel öffnet und schließt sich) */
+  progress?: number;
   /** Optional: eigener Explosionsversatz je Bauteil (überschreibt den Wert aus Blender) */
   offsets?: Record<string, [number, number, number]>;
 }
@@ -153,8 +156,11 @@ export default function ProductModel({
   explodeDistance = 0.2,
   className,
   shadow = true,
+  kind = "explode",
 }: {
   src: string;
+  /** explode: Teile fahren auseinander (TAS-C08). coil: Magnetkabel geht auseinander und schnappt zusammen (TAS-C10). */
+  kind?: "explode" | "coil";
   motion: RefObject<ModelMotion>;
   explodeDistance?: number;
   className?: string;
@@ -166,9 +172,15 @@ export default function ProductModel({
         <ambientLight intensity={0.35} />
         <directionalLight position={[3, 5, 4]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
         <Suspense fallback={null}>
-          <Model src={src} motion={motion} explodeDistance={explodeDistance} />
+          {kind === "coil" ? (
+            <MagnetCoil key={src} src={src} motion={motion} />
+          ) : (
+            <Model key={src} src={src} motion={motion} explodeDistance={explodeDistance} />
+          )}
           {/* Studio-Licht ohne externe HDRI-Datei: Softbox oben, zwei Lichtstreifen für lange Reflexe auf Gehäuse und Gold */}
           <Environment resolution={512}>
+            {/* Magnetkabel: helles Studio statt Schwarz, damit das champagnerfarbene Alu hell bleibt */}
+            {kind === "coil" && <color attach="background" args={["#8a8780"]} />}
             <Lightformer form="rect" intensity={2.4} position={[0, 4, 1]} rotation-x={Math.PI / 2} scale={[6, 6, 1]} />
             <Lightformer form="rect" intensity={4} position={[-3.2, 0.5, 1.5]} rotation-y={Math.PI / 2.4} scale={[0.7, 7, 1]} />
             <Lightformer form="rect" intensity={3} position={[3.2, 0.5, 0.5]} rotation-y={-Math.PI / 2.4} scale={[0.7, 7, 1]} />
@@ -177,7 +189,7 @@ export default function ProductModel({
             <Lightformer form="rect" intensity={0.6} position={[0, -3, 3]} rotation-x={-Math.PI / 3} scale={[6, 3, 1]} />
           </Environment>
         </Suspense>
-        {shadow && <ContactShadows position={[0, -1.35, 0]} opacity={0.35} blur={2.6} scale={6} far={2} />}
+        {shadow && <ContactShadows position={[0, kind === "coil" ? COIL_FLOOR - 0.02 : -1.35, 0]} opacity={0.35} blur={2.6} scale={6} far={2} />}
       </Canvas>
     </div>
   );
