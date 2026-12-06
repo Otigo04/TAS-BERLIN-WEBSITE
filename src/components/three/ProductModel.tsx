@@ -20,7 +20,7 @@ export interface ModelMotion {
    * die in die Bildmitte rückt; `x` schiebt seitlich (Weltkoordinaten), `zoom` vergrößert.
    */
   frame?: { x: number; y?: number; focus: number; zoom: number };
-  /** Optional: Fortschritt einer Bewegung im Modell, 0 → 1 (Magnetkabel rollt sich auf) */
+  /** Optional: Fortschritt einer Bewegung im Modell, 0 → 1 (Magnetkabel öffnet und schließt sich) */
   progress?: number;
   /** Optional: eigener Explosionsversatz je Bauteil (überschreibt den Wert aus Blender) */
   offsets?: Record<string, [number, number, number]>;
@@ -159,7 +159,7 @@ export default function ProductModel({
   kind = "explode",
 }: {
   src: string;
-  /** explode: Teile fahren auseinander (TAS-C08). coil: Magnetkabel rollt sich auf (TAS-C10). */
+  /** explode: Teile fahren auseinander (TAS-C08). coil: Magnetkabel geht auseinander und schnappt zusammen (TAS-C10). */
   kind?: "explode" | "coil";
   motion: RefObject<ModelMotion>;
   explodeDistance?: number;

@@ -34,7 +34,7 @@ export default function ProductStage({
 }: {
   image: string;
   model?: string;
-  /** Magnetkabel: rollt sich einmal von selbst auf, sobald die Bühne sichtbar ist */
+  /** Magnetkabel: geht einmal auseinander und schnappt zusammen, sobald die Bühne sichtbar ist */
   coil?: boolean;
   alt: string;
   className?: string;
