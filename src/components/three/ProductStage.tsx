@@ -34,13 +34,13 @@ export default function ProductStage({
 }: {
   image: string;
   model?: string;
-  /** Modell hat eine eingebaute Animation (Kabel rollt sich auf), die der Scroll steuert */
+  /** Magnetkabel: rollt sich einmal von selbst auf, sobald die Bühne sichtbar ist */
   coil?: boolean;
   alt: string;
   className?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const motion = useRef<ModelMotion>({ turn: 0, explode: 0, progress: 0, tilt: coil ? 0.05 : 0 });
+  const motion = useRef<ModelMotion>({ turn: 0, explode: 0, progress: 0, tilt: coil ? 0.045 : 0 });
   const [use3d, setUse3d] = useState(false);
 
   useEffect(() => {
@@ -50,26 +50,18 @@ export default function ProductStage({
   useEffect(() => {
     if (!use3d || !root.current) return;
     if (coil) {
-      // Aufrollen läuft von selbst, sobald die Bühne im Bild ist (einmal ~8 s, Magnet-Klicks stecken im Clip)
       const m = motion.current;
-      const run = () => gsap.fromTo(m, { progress: 0 }, { progress: 1, duration: 8, ease: "none", overwrite: true });
+      const run = () => gsap.fromTo(m, { progress: 0 }, { progress: 1, duration: 7, ease: "none", overwrite: true });
       const st = ScrollTrigger.create({
         trigger: root.current,
         start: "top 80%",
         onEnter: run,
-        onEnterBack: () => {
-          if (m.progress === 0) run();
-        },
-        onLeave: () => {
-          gsap.killTweensOf(m);
-          m.progress = 1;
-        },
         onLeaveBack: () => {
           gsap.killTweensOf(m);
           m.progress = 0;
         },
       });
-      // Seite lädt schon mit sichtbarer Bühne: dann gibt es kein onEnter, also sofort starten
+      // Bühne schon beim Laden sichtbar: kein onEnter, also gleich starten
       if (root.current.getBoundingClientRect().top < window.innerHeight * 0.8) run();
       return () => {
         st.kill();
@@ -95,7 +87,7 @@ export default function ProductStage({
   return (
     <div ref={root} className={`relative ${className}`}>
       {use3d && model ? (
-        <ProductModel src={model} motion={motion} className="absolute inset-0" />
+        <ProductModel src={model} motion={motion} kind={coil ? "coil" : "explode"} className="absolute inset-0" />
       ) : (
         <Image src={image} alt={alt} fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-contain p-[8%]" />
       )}

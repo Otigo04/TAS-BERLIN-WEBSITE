@@ -1,44 +1,58 @@
-# TAS-C10 magnetic cable: coil shape + timing. exec()'d inside Blender.
-import numpy as np, math
-F=np.load('/tmp/c10_F.npy'); SG=np.arange(0,150+1e-6,0.25)
-L=150.0; DS=2.0; NB=75
-Tf=np.gradient(F,axis=0); Tf/=np.linalg.norm(Tf,axis=1)[:,None]
-S_HEL_END=143.8; S0=4.745; START=14; P=10.2
-def smooth(x): x=np.clip(x,0,1); return x*x*(3-2*x)
-snaps=[S0+7.5*k for k in range(0,20)]; snaps=[s for s in snaps if s<=S_HEL_END+0.01]
-if snaps[-1]<S_HEL_END-0.5: snaps.append(S_HEL_END)
-nS=len(snaps)
-def snap_frame(k): return START+8+k*P   # frame at which snap k->k+1 is done (k>=0): (k+1)*P ; see below
-def sc_of(f):
-    t=f-START
-    if t<=0: return 0.0
-    if t<8: return S0*smooth(t/8)
-    t-=8; k=int(t//P)
-    if k>=nS-1: return snaps[-1]
-    tau=(t-k*P)/P; a=snaps[k]; b=snaps[k+1]
-    if tau<0.7: u=0.16*smooth(tau/0.7)**1.2
-    else:
-        q=(tau-0.7)/0.3; u=0.16+0.84*(1-(1-q)**3)+0.03*math.sin(q*math.pi)*(1-q)
-    return a+(b-a)*u
-def snap_done(k): # frame when snap into snaps[k+1] completes
-    return START+8+(k+1)*P
-def sway(f):
-    amp=0.0
-    n=int((f-START-8)//P)
-    if n>=1:
-        dd=f-(START+8+n*P)
-        amp=0.35*math.exp(-dd/9)*math.sin(2*math.pi*dd/16)*(0.5+0.5*min(1,n/4))
-    return amp
-def shape(f):
-    sc=sc_of(f); amp=sway(f)
-    idx=min(int(round(sc/0.25)),len(SG)-1)
-    out=np.zeros((len(SG),3)); out[:idx+1]=F[:idx+1]
-    p0=F[idx]; t0=Tf[idx]; pos=p0.copy(); ds=0.25
-    down=np.array([0,0,-1.0])
-    away=np.array([p0[0],p0[1],0]); away=away/(np.linalg.norm(away)+1e-9); side=np.cross(away,down)
-    for j in range(idx+1,len(SG)):
-        u=SG[j]-SG[idx]; turn=smooth(u/3.0)
-        tgt=down+away*amp*smooth(u/70.0)+side*amp*0.25*smooth(u/70.0); tgt/=np.linalg.norm(tgt)
-        dv=t0*(1-turn)+tgt*turn; dv/=np.linalg.norm(dv); pos=pos+dv*ds; out[j]=pos
-    b=smooth((f-(START+8+(nS-1)*P+6))/14.0)
-    return out*(1-b)+F*b if b>0 else out
+"""TAS-C10: Aufroll-Ablauf, gleiche Rechnung wie src/lib/magnetCoil.ts (fuer Blender-Renders).
+Einheit cm, Blender-Achsen (Z oben). In Blender per exec(open(...).read()) laden.
+"""
+import json, math, os
+import numpy as np
+
+_here = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else TOOLS_DIR  # noqa: F821
+F = np.load(os.path.join(_here, "c10_final_curve.npy"))
+_meta = json.load(open(os.path.join(_here, "..", "..", "..", "src", "lib", "c10-coil.json")))
+DS = _meta["ds"]; COUNT = len(F); S_LEAD = _meta["sLead"]; S_HEL_END = _meta["sHelixEnd"]
+TF = np.gradient(F, axis=0); TF /= np.linalg.norm(TF, axis=1)[:, None]
+
+T_HOLD, T_LEAD, T_SNAPS, T_SETTLE = 0.05, 0.10, 0.86, 0.97
+N_SNAPS = math.ceil((S_HEL_END - S_LEAD) / 7.5)
+STEP = (S_HEL_END - S_LEAD) / N_SNAPS
+SNAP_LEN = (T_SNAPS - T_LEAD) / N_SNAPS
+CREEP, LAND = 0.62, 0.72
+
+
+def smooth(x):
+    x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
+
+
+def out_back(q):
+    c1 = 1.1; c3 = c1 + 1; d = q - 1
+    return 1 + c3 * d ** 3 + c1 * d * d
+
+
+def beat(t):
+    x = (t - T_LEAD) / SNAP_LEN
+    last = min(math.floor(x - LAND), N_SNAPS - 1)
+    since = x - (last + LAND) if last >= 0 else math.inf
+    settle = smooth((t - T_SNAPS - 0.01) / (T_SETTLE - T_SNAPS - 0.01))
+    if t <= T_HOLD: return 0.0, -1, 0.0, math.inf, -1, 0.0
+    if t < T_LEAD: return S_LEAD * smooth((t - T_HOLD) / (T_LEAD - T_HOLD)), -1, 0.0, math.inf, -1, 0.0
+    if t >= T_SNAPS: return S_HEL_END, N_SNAPS, 0.0, since, last, settle
+    k = math.floor(x); u = x - k; a = S_LEAD + k * STEP
+    e = 0.12 * smooth(u / CREEP) if u < CREEP else 0.12 + 0.88 * out_back((u - CREEP) / (1 - CREEP))
+    return a + STEP * e, k, u, since, last, settle
+
+
+def shape(t):
+    sc, k, u, since, last, settle = beat(t)
+    idx = min(int(round(sc / DS)), COUNT - 1)
+    out = F.copy()
+    amp = 0.2 * math.exp(-since / 0.5) * math.sin(2 * math.pi * since / 0.8) if math.isfinite(since) else 0.0
+    p0 = F[idx]; t0 = TF[idx]
+    away = np.array([p0[0], p0[1], 0.0]); away /= (np.linalg.norm(away) or 1)
+    side = np.cross(away, [0, 0, -1.0])
+    pos = p0.copy()
+    for j in range(idx + 1, COUNT):
+        s = (j - idx) * DS; turn = smooth(s / 3); w = smooth(s / 60) * amp
+        g = np.array([0, 0, -1.0]) + away * w + side * w * 0.3; g /= np.linalg.norm(g)
+        d = t0 * (1 - turn) + g * turn; d /= np.linalg.norm(d)
+        pos = pos + d * DS; out[j] = pos
+    if settle > 0:
+        out[idx:] = out[idx:] * (1 - settle) + F[idx:] * settle
+    return out

@@ -68,6 +68,17 @@ const de = {
     exploded: "Achtzehn Teile. Ein Kabel.",
     progress: "Bauteil",
   },
+  select: {
+    kicker: "In 3D",
+    title: "Wähle dein Kabel.",
+    text: "Tippe ein Kabel an und scrolle. Es zeigt dir, was in ihm steckt.",
+    actions: {
+      explode: "Scrolle: Das Kabel zerlegt sich in seine Bauteile.",
+      coil: "Scrolle: Das Kabel rollt sich magnetisch von selbst auf.",
+    },
+    scroll: "Scrollen",
+    toProduct: "Zum Produkt",
+  },
   scenes: [
     {
       kicker: "Display",

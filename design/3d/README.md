@@ -37,29 +37,30 @@ Draco an (Level 7), Bildformat WebP.
 
 ---
 
-# 3D-Modell TAS-C10 (Magnetic Cable 240 W, 150 cm) – Aufroll-Animation
+# 3D-Modell TAS-C10 (Magnetic Cable 240 W, 150 cm) – Aufrollen
 
-Nachgebaut nach `public/products/tas-c10.webp` und der Verpackung TAS-C10: helles Nylon-Geflecht,
-champagnerfarbene Alu-Gehäuse, die ohne Zugentlastung ins Geflecht übergehen, Stahl-Stecker. Modell-Einheit = 1 cm.
+Nachgebaut nach `public/products/tas-c10.webp` und der Verpackung TAS-C10: hellgraues Nylon-Geflecht (Köper),
+champagnerfarbene Alu-Gehäuse mit runden Kanten, die ohne Zugentlastung ins Geflecht übergehen, Stahl-Stecker.
+Modell-Einheit = 1 cm, Kabel Ø 6 mm, Spule Radius 5 cm, ca. 4,4 Windungen.
 
-- `tas-c10-magnet.blend` – Quelldatei (Blender 4.3), Studio in Papierton #F4F2EE, Kamera, Animation Bild 1–240 (24 fps).
-- `../../public/models/tas-c10-magnet.glb` – Web-Export: Draco, WebP, Skelett (76 Knochen, alle 2 Bilder ein Key), ca. 500 KB.
-- `tools/c10_shape.py`, `tools/c10_final_curve.npy` – Form der Endspule und Zeitablauf (Kriechen, Magnet-Klick, Pendeln).
-- `renders/tas-c10-*.jpg` – Vorschau-Renders.
+- `tas-c10-magnet.blend` – Quelldatei (Blender 4.3): Collection `C10_Web` (Stecker + Geflecht-Material fürs Web),
+  Collection `TAS_C10` (Rig mit 151 Knochen, Aufroll-Animation Bild 1–240 für Renders), Studio + Kamera.
+- `../../public/models/tas-c10-magnet.glb` – Web-Export nur mit Stecker (`C10_Plug`) und Geflecht-Material
+  (`C10_Braid_Sample`), Draco + WebP, ca. 220 KB. Kein Skelett: das Kabel selbst baut der Browser.
+- `tools/c10_curve.py` – rechnet die Endform der Spule und schreibt `c10_final_curve.npy` (Blender) und
+  `src/lib/c10-coil.json` (Web). Nach Änderungen einfach `python3 design/3d/tools/c10_curve.py`.
+- `tools/c10_shape.py` – Ablauf des Aufrollens für Blender, dieselbe Rechnung wie `src/lib/magnetCoil.ts`.
+- `renders/tas-c10-coiled.jpg`, `renders/tas-c10-coiling.jpg` – Vorschau-Renders.
 
-## Ablauf der Animation
+## Ablauf (Fortschritt 0 → 1)
 
 1. Das Kabel hängt am oberen Stecker gerade nach unten.
-2. Es rollt sich von oben nach unten zu einer Spule (ca. 4,4 Windungen, Radius 5 cm).
-   Alle ~7,5 cm kriecht es langsam heran und **schnappt** dann magnetisch ein (schneller Klick mit leichtem Überschwingen).
-3. Nach jedem Klick pendelt das hängende Ende nach.
-4. Bei jedem Klick läuft ein blauer Magnet-Impuls (`Magnet_Pulse_01` … `_19`, Emission #4AA8FF) als Ring um die Klickstelle.
-5. Am Ende schwingt das freie Ende in die Endlage (Stecker zeigt zur Kamera).
+2. Von oben nach unten legt es sich Windung für Windung an: alle ~7,5 cm zieht es kurz langsam heran
+   und klickt dann magnetisch ein (schneller Schnapp mit kleinem Überschwingen).
+3. Nach jedem Klick pendelt das hängende Ende nach. Das gerade eingerastete Stück glimmt blau (#4AA8FF),
+   kurz davor baut sich das Feld an der Kontaktstelle auf.
+4. Zum Schluss legt sich das freie Ende mit dem unteren Stecker zur Kamera hin ab.
 
-Die Clips (`C10_Coil` + je Impuls einer) laufen im Viewer gemeinsam über `motion.progress` (0 → 1),
-siehe `ProductModel.tsx`. `ProductStage` startet die Animation mit `coil` einmal von selbst (ca. 8 s), sobald die Bühne sichtbar ist.
-
-## Neu exportieren
-
-Collections `TAS_C10` auswählen (Plug_*, Cable_Braid, C10_Armature, Magnet_*), glTF 2.0: GLB, „Selected Objects“,
-Animation „Actions“, Sampling an (Schritt 2) + Optimize, Skinning an, Draco an, WebP.
+Im Web (`src/components/three/MagnetCoil.tsx`) wird der Kabelschlauch jedes Bild aus dieser Kurve neu
+aufgebaut (rotationsminimierte Rahmen, keine Knochen, keine Knicke). Den Fortschritt liefert
+`motion.progress`: auf der Startseite (`CableSelect`) der Scroll, auf der Produktseite ein einmaliges Abspielen.
