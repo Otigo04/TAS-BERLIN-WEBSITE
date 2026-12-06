@@ -28,16 +28,19 @@ function hasWebGL() {
 export default function ProductStage({
   image,
   model,
+  coil = false,
   alt,
   className = "",
 }: {
   image: string;
   model?: string;
+  /** Modell hat eine eingebaute Animation (Kabel rollt sich auf), die der Scroll steuert */
+  coil?: boolean;
   alt: string;
   className?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const motion = useRef<ModelMotion>({ turn: 0, explode: 0 });
+  const motion = useRef<ModelMotion>({ turn: 0, explode: 0, progress: 0, tilt: coil ? 0.05 : 0 });
   const [use3d, setUse3d] = useState(false);
 
   useEffect(() => {
@@ -46,6 +49,33 @@ export default function ProductStage({
 
   useEffect(() => {
     if (!use3d || !root.current) return;
+    if (coil) {
+      // Aufrollen läuft von selbst, sobald die Bühne im Bild ist (einmal ~8 s, Magnet-Klicks stecken im Clip)
+      const m = motion.current;
+      const run = () => gsap.fromTo(m, { progress: 0 }, { progress: 1, duration: 8, ease: "none", overwrite: true });
+      const st = ScrollTrigger.create({
+        trigger: root.current,
+        start: "top 80%",
+        onEnter: run,
+        onEnterBack: () => {
+          if (m.progress === 0) run();
+        },
+        onLeave: () => {
+          gsap.killTweensOf(m);
+          m.progress = 1;
+        },
+        onLeaveBack: () => {
+          gsap.killTweensOf(m);
+          m.progress = 0;
+        },
+      });
+      // Seite lädt schon mit sichtbarer Bühne: dann gibt es kein onEnter, also sofort starten
+      if (root.current.getBoundingClientRect().top < window.innerHeight * 0.8) run();
+      return () => {
+        st.kill();
+        gsap.killTweensOf(m);
+      };
+    }
     const st = ScrollTrigger.create({
       trigger: root.current,
       start: "top bottom",
@@ -60,7 +90,7 @@ export default function ProductStage({
       },
     });
     return () => st.kill();
-  }, [use3d]);
+  }, [use3d, coil]);
 
   return (
     <div ref={root} className={`relative ${className}`}>

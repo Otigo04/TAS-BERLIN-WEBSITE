@@ -4,6 +4,7 @@ import { Suspense, useLayoutEffect, useMemo, useRef, type RefObject } from "reac
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Center, ContactShadows, Environment, Lightformer, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 export interface ModelMotion {
   /** 0 → 1: eine volle Drehung um die Hochachse */
@@ -19,6 +20,8 @@ export interface ModelMotion {
    * die in die Bildmitte rückt; `x` schiebt seitlich (Weltkoordinaten), `zoom` vergrößert.
    */
   frame?: { x: number; y?: number; focus: number; zoom: number };
+  /** Optional: Zeitposition der im GLB eingebauten Animation, 0 → 1 (z. B. Kabel rollt sich auf) */
+  progress?: number;
   /** Optional: eigener Explosionsversatz je Bauteil (überschreibt den Wert aus Blender) */
   offsets?: Record<string, [number, number, number]>;
 }
@@ -40,12 +43,44 @@ const HIGHLIGHT = new THREE.Color("#8A1C2C");
  * zerfallen wie bisher radial vom Mittelpunkt weg.
  */
 function Model({ src, motion, explodeDistance }: { src: string; motion: RefObject<ModelMotion>; explodeDistance: number }) {
-  const { scene } = useGLTF(src);
+  const { scene, animations } = useGLTF(src);
   const group = useRef<THREE.Group>(null);
-  const model = useMemo(() => scene.clone(true), [scene]);
+  const model = useMemo(() => cloneSkinned(scene), [scene]);
+  const animated = animations.length > 0;
 
-  const { scaleAssembled, scaleExploded, parts, centerY } = useMemo(() => {
-    const box = new THREE.Box3().setFromObject(model);
+  // Eingebaute Animation (Skelett + Magnet-Impulse): ein Mixer, alle Clips laufen gemeinsam über `progress`
+  const mixer = useMemo(() => {
+    if (!animations.length) return null;
+    const m = new THREE.AnimationMixer(model);
+    for (const clip of animations) {
+      m.clipAction(clip).play();
+    }
+    return m;
+  }, [model, animations]);
+  // knapp unter der Clip-Länge bleiben, sonst springt ein Loop-Clip zurück auf Anfang
+  const duration = useMemo(() => Math.max(0.01, ...animations.map((c) => c.duration)) - 1e-3, [animations]);
+  const shown = useRef(0);
+
+  const { scaleAssembled, scaleExploded, parts, centerY, center } = useMemo(() => {
+    if (mixer) {
+      // Endpose ausmessen (Kabel aufgerollt), nicht die Startpose (Kabel hängt 150 cm herab)
+      mixer.setTime(duration);
+      model.updateMatrixWorld(true);
+    }
+    const box = new THREE.Box3();
+    if (mixer) {
+      model.traverse((o) => {
+        const m = o as THREE.SkinnedMesh;
+        if (!m.isMesh || /^Magnet_/.test(m.name)) return;
+        m.frustumCulled = false;
+        if (m.isSkinnedMesh) {
+          m.skeleton.update();
+          m.computeBoundingBox();
+          box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld));
+        } else box.union(new THREE.Box3().setFromObject(m));
+      });
+      mixer.setTime(0);
+    } else box.setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z, 1e-6);
@@ -77,12 +112,14 @@ function Model({ src, motion, explodeDistance }: { src: string; motion: RefObjec
 
     const exSize = exploded.getSize(new THREE.Vector3());
     return {
-      scaleAssembled: 2.4 / maxDim,
-      scaleExploded: 2.4 / Math.max(exSize.x, exSize.y, exSize.z, 1e-6),
+      // aufgerolltes Kabel hat lange Stecker-Enden: etwas kleiner einpassen
+      scaleAssembled: (mixer ? 2.0 : 2.4) / maxDim,
+      scaleExploded: (mixer ? 2.0 : 2.4) / Math.max(exSize.x, exSize.y, exSize.z, 1e-6),
       parts: list,
       centerY: center.y,
+      center,
     };
-  }, [model, explodeDistance]);
+  }, [model, explodeDistance, mixer, duration]);
 
   // Materialien des E-Markers bekommen eine eigene Kopie, damit nur er leuchtet
   const highlights = useRef<THREE.MeshStandardMaterial[]>([]);
@@ -112,7 +149,7 @@ function Model({ src, motion, explodeDistance }: { src: string; motion: RefObjec
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
-    const { turn, explode, parts: perPart, tilt = 0, frame, offsets } = motion.current ?? { turn: 0, explode: 0 };
+    const { turn, explode, parts: perPart, tilt = 0, frame, offsets, progress = 0 } = motion.current ?? { turn: 0, explode: 0 };
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, turn * Math.PI * 2, 6, dt);
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, tilt * Math.PI * 2, 6, dt);
     const s = THREE.MathUtils.lerp(scaleAssembled, scaleExploded, explode) * (frame?.zoom ?? 1);
@@ -120,6 +157,10 @@ function Model({ src, motion, explodeDistance }: { src: string; motion: RefObjec
     if (frame) {
       g.position.x = THREE.MathUtils.damp(g.position.x, frame.x, 6, dt);
       g.position.y = THREE.MathUtils.damp(g.position.y, (frame.y ?? 0) - (frame.focus - centerY) * g.scale.x, 6, dt);
+    }
+    if (mixer) {
+      shown.current = THREE.MathUtils.damp(shown.current, progress, 10, dt);
+      mixer.setTime(shown.current * duration);
     }
     const k = 1 - Math.exp(-8 * dt);
     for (const p of parts) {
@@ -135,9 +176,15 @@ function Model({ src, motion, explodeDistance }: { src: string; motion: RefObjec
 
   return (
     <group ref={group} scale={scaleAssembled}>
-      <Center>
-        <primitive object={model} />
-      </Center>
+      {animated ? (
+        <group position={[-center.x, -center.y, -center.z]}>
+          <primitive object={model} />
+        </group>
+      ) : (
+        <Center>
+          <primitive object={model} />
+        </Center>
+      )}
     </group>
   );
 }
