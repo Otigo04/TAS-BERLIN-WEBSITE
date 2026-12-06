@@ -25,9 +25,9 @@ const smooth = (a: number, b: number, x: number) => {
 function pose(cable: Product, p: number, m: ModelMotion) {
   if (cable.modelKind === "coil") {
     m.explode = 0;
-    m.progress = clamp01((p - 0.04) / 0.86);
-    m.tilt = 0.045;
-    m.turn = -0.03 + 0.06 * p;
+    m.progress = clamp01((p - 0.03) / 0.9);
+    m.tilt = 0.05;
+    m.turn = -0.05 + 0.12 * p;
   } else {
     const open = clamp01((p - 0.1) / 0.8);
     m.progress = 0;
@@ -48,7 +48,7 @@ function canRun3d() {
 
 /**
  * Startseite: Kabel auswählen, dann scrollen. Das gewählte 3D-Modell zeigt dabei
- * seine Bewegung: TAS-C08 zerlegt sich, TAS-C10 rollt sich magnetisch auf.
+ * seine Bewegung: TAS-C08 zerlegt sich, TAS-C10 geht auseinander und schnappt magnetisch wieder zusammen.
  * Die Bühne bleibt stehen (sticky), während der Abschnitt durchscrollt.
  */
 export default function CableSelect({ t, lang }: { t: Dictionary["select"]; lang: Locale }) {

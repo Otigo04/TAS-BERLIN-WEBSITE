@@ -37,30 +37,25 @@ Draco an (Level 7), Bildformat WebP.
 
 ---
 
-# 3D-Modell TAS-C10 (Magnetic Cable 240 W, 150 cm) – Aufrollen
+# 3D-Modell TAS-C10 (Magnetic Cable 240 W, 150 cm) – Magnet-Spule
 
-Nachgebaut nach `public/products/tas-c10.webp` und der Verpackung TAS-C10: hellgraues Nylon-Geflecht (Köper),
-champagnerfarbene Alu-Gehäuse mit runden Kanten, die ohne Zugentlastung ins Geflecht übergehen, Stahl-Stecker.
-Modell-Einheit = 1 cm, Kabel Ø 6 mm, Spule Radius 5 cm, ca. 4,4 Windungen.
+Nachgebaut nach `public/products/tas-c10.webp` und der Verpackung TAS-C10: silbergraues, seidiges
+Nylon-Geflecht (feiner Köper), champagnerfarbene Alu-Gehäuse (#D6CBB6) als Quader mit kleinen runden Kanten,
+Stahl-Stecker. Blaue gestrichelte Feldlinien zwischen den Windungen wie auf der Verpackung.
 
-- `tas-c10-magnet.blend` – Quelldatei (Blender 4.3): Collection `C10_Web` (Stecker + Geflecht-Material fürs Web),
-  Collection `TAS_C10` (Rig mit 151 Knochen, Aufroll-Animation Bild 1–240 für Renders), Studio + Kamera.
+- `tas-c10-magnet.blend` – Quelldatei (Blender 4.3): Collection `C10_Web` (Stecker + Geflecht-Material fürs Web).
+  Die ausgeblendete Collection `TAS_C10` ist das alte Rig und wird nicht mehr genutzt.
 - `../../public/models/tas-c10-magnet.glb` – Web-Export nur mit Stecker (`C10_Plug`) und Geflecht-Material
-  (`C10_Braid_Sample`), Draco + WebP, ca. 220 KB. Kein Skelett: das Kabel selbst baut der Browser.
-- `tools/c10_curve.py` – rechnet die Endform der Spule und schreibt `c10_final_curve.npy` (Blender) und
-  `src/lib/c10-coil.json` (Web). Nach Änderungen einfach `python3 design/3d/tools/c10_curve.py`.
-- `tools/c10_shape.py` – Ablauf des Aufrollens für Blender, dieselbe Rechnung wie `src/lib/magnetCoil.ts`.
-- `renders/tas-c10-coiled.jpg`, `renders/tas-c10-coiling.jpg` – Vorschau-Renders.
+  (`C10_Braid_Sample`), Draco + WebP, ca. 310 KB. Das Kabel selbst baut der Browser.
 
 ## Ablauf (Fortschritt 0 → 1)
 
-1. Das Kabel hängt am oberen Stecker gerade nach unten.
-2. Von oben nach unten legt es sich Windung für Windung an: alle ~7,5 cm zieht es kurz langsam heran
-   und klickt dann magnetisch ein (schneller Schnapp mit kleinem Überschwingen).
-3. Nach jedem Klick pendelt das hängende Ende nach. Das gerade eingerastete Stück glimmt blau (#4AA8FF),
-   kurz davor baut sich das Feld an der Kontaktstelle auf.
-4. Zum Schluss legt sich das freie Ende mit dem unteren Stecker zur Kamera hin ab.
+1. Geschlossene Spule, ca. 4,5 Windungen eng aufeinander.
+2. Die Windungen lösen sich von oben nach unten und schweben wie eine gedehnte Feder auseinander
+   (unterste Windung bleibt liegen). Zwischen ihnen laufen blaue Feldlinien.
+3. Ab ca. 0,56 zieht der Magnet sie wieder zusammen: immer schneller, Kontakt mit kleinem Rückfedern
+   und kurzem blauen Aufleuchten an der Kontaktstelle.
 
-Im Web (`src/components/three/MagnetCoil.tsx`) wird der Kabelschlauch jedes Bild aus dieser Kurve neu
-aufgebaut (rotationsminimierte Rahmen, keine Knochen, keine Knicke). Den Fortschritt liefert
+Geometrie und Zeitplan: `src/lib/magnetCoil.ts`. Darstellung: `src/components/three/MagnetCoil.tsx`
+(Schlauch jedes Bild neu aus der Kurve, Feldlinien als InstancedMesh). Den Fortschritt liefert
 `motion.progress`: auf der Startseite (`CableSelect`) der Scroll, auf der Produktseite ein einmaliges Abspielen.

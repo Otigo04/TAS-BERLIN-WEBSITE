@@ -51,7 +51,7 @@ export default function ProductStage({
     if (!use3d || !root.current) return;
     if (coil) {
       const m = motion.current;
-      const run = () => gsap.fromTo(m, { progress: 0 }, { progress: 1, duration: 7, ease: "none", overwrite: true });
+      const run = () => gsap.fromTo(m, { progress: 0 }, { progress: 1, duration: 6, ease: "none", overwrite: true });
       const st = ScrollTrigger.create({
         trigger: root.current,
         start: "top 80%",

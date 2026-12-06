@@ -74,7 +74,7 @@ const de = {
     text: "Tippe ein Kabel an und scrolle. Es zeigt dir, was in ihm steckt.",
     actions: {
       explode: "Scrolle: Das Kabel zerlegt sich in seine Bauteile.",
-      coil: "Scrolle: Das Kabel rollt sich magnetisch von selbst auf.",
+      coil: "Scrolle: Die Windungen lösen sich und schnappen magnetisch wieder zusammen.",
     },
     scroll: "Scrollen",
     toProduct: "Zum Produkt",

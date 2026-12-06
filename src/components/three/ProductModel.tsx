@@ -179,6 +179,8 @@ export default function ProductModel({
           )}
           {/* Studio-Licht ohne externe HDRI-Datei: Softbox oben, zwei Lichtstreifen für lange Reflexe auf Gehäuse und Gold */}
           <Environment resolution={512}>
+            {/* Magnetkabel: helles Studio statt Schwarz, damit das champagnerfarbene Alu hell bleibt */}
+            {kind === "coil" && <color attach="background" args={["#8a8780"]} />}
             <Lightformer form="rect" intensity={2.4} position={[0, 4, 1]} rotation-x={Math.PI / 2} scale={[6, 6, 1]} />
             <Lightformer form="rect" intensity={4} position={[-3.2, 0.5, 1.5]} rotation-y={Math.PI / 2.4} scale={[0.7, 7, 1]} />
             <Lightformer form="rect" intensity={3} position={[3.2, 0.5, 0.5]} rotation-y={-Math.PI / 2.4} scale={[0.7, 7, 1]} />

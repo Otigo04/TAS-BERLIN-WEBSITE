@@ -76,7 +76,7 @@ const en: Dictionary = {
     text: "Tap a cable and scroll. It shows you what is inside.",
     actions: {
       explode: "Scroll: the cable comes apart into its components.",
-      coil: "Scroll: the cable coils itself up magnetically.",
+      coil: "Scroll: the loops float apart and snap back together magnetically.",
     },
     scroll: "Scroll",
     toProduct: "View product",
